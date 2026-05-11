@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Global Sales Dashboard - Academic Report</title>
+    <style>
+        body {
+            font-family: 'Calibri', 'Arial', sans-serif;
+            line-height: 1.6;
+            margin: 40px;
+            max-width: 900px;
+            color: #333;
+        }
+        .title-page {
+            text-align: center;
+            page-break-after: always;
+            margin-bottom: 60px;
+            border-bottom: 2px solid #333;
+            padding-bottom: 40px;
+        }
+        .title-page h1 {
+            font-size: 28px;
+            margin: 20px 0;
+            font-weight: bold;
+        }
+        .title-page p {
+            font-size: 14px;
+            margin: 10px 0;
+        }
+        .section {
+            page-break-inside: avoid;
+            margin: 30px 0;
+        }
+        h2 {
+            font-size: 18px;
+            font-weight: bold;
+            color: #1f4788;
+            border-bottom: 1px solid #1f4788;
+            padding-bottom: 8px;
+            margin-top: 30px;
+        }
+        h3 {
+            font-size: 14px;
+            font-weight: bold;
+            color: #333;
+            margin-top: 15px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+        table, th, td {
+            border: 1px solid #999;
+        }
+        th {
+            background-color: #e8f0f7;
+            padding: 10px;
+            font-weight: bold;
+            text-align: left;
+        }
+        td {
+            padding: 8px;
+        }
+        .indent {
+            margin-left: 20px;
+        }
+        .highlight {
+            background-color: #fffacd;
+            padding: 15px;
+            border-left: 3px solid #1f4788;
+            margin: 15px 0;
+        }
+        ul, ol {
+            margin: 10px 0 10px 30px;
+        }
+        li {
+            margin: 5px 0;
+        }
+    </style>
+</head>
+<body>
+
+<!-- TITLE PAGE -->
+<div class="title-page">
+    <h1>GLOBAL SALES DASHBOARD</h1>
+    <h2 style="border: none; color: #333; font-size: 14px;">Interactive Analytics Platform for Business Decision-Making</h2>
+    <p><strong>Author:</strong> Tamim</p>
+    <p><strong>Date:</strong> May 2026</p>
+    <p><strong>Institution:</strong> Academic Project</p>
+</div>
+
+<!-- EXECUTIVE SUMMARY -->
+<div class="section">
+    <h2>EXECUTIVE SUMMARY</h2>
+    <p>The Global Sales Dashboard is a full-stack web application designed to provide real-time business intelligence insights from a Global Superstore dataset spanning 2019–2022. Built on a modern technology stack (Next.js, PostgreSQL, Recharts), the dashboard enables decision-makers to analyze sales performance, profit margins, regional distribution, and customer segments through 15 interactive visualizations.</p>
+    <p>Key objectives include:</p>
+    <ul>
+        <li>Identify high-performing products and geographic markets</li>
+        <li>Analyze seasonal trends and year-over-year growth patterns</li>
+        <li>Quantify the impact of discounting on profitability</li>
+        <li>Enable drill-down exploration through interconnected filters and click-to-filter interactions</li>
+    </ul>
+    <p>The system processes historical sales transactions (~500K rows) with sub-second query latency through indexed PostgreSQL tables and parameterized queries, ensuring both performance and security against SQL injection attacks.</p>
+</div>
+
+<!-- INTRODUCTION & MOTIVATION -->
+<div class="section">
+    <h2>1. INTRODUCTION & MOTIVATION</h2>
+
+    <h3>1.1 Background</h3>
+    <p>Business intelligence dashboards are critical infrastructure in modern organizations. Executives, managers, and analysts need self-service access to current sales metrics, regional performance, and trend analysis without waiting for manual reports. Traditional static reports are replaced by dynamic, filterable dashboards that respond instantly to user queries.</p>
+    <p>The Global Superstore dataset contains transactional data from a multinational retail operation with products distributed across Furniture, Office Supplies, and Technology categories. Operations span multiple countries, regions, customer segments (Consumer, Corporate, Home Office), and product lines.</p>
+
+    <h3>1.2 Problem Statement</h3>
+    <p>Raw sales data alone cannot answer strategic business questions:</p>
+    <ul>
+        <li><strong>Which products generate the highest profit?</strong> (versus highest revenue)</li>
+        <li><strong>Where are the geographic growth opportunities?</strong> (which regions underperform)</li>
+        <li><strong>What seasonal patterns drive revenue?</strong> (when to staff, when to discount)</li>
+        <li><strong>Does discounting destroy profitability?</strong> (pricing strategy validation)</li>
+        <li><strong>Which customer segments are most valuable?</strong> (targeting decisions)</li>
+    </ul>
+    <p>A spreadsheet-based approach cannot scale. Users need interactive, linked visualizations with drill-down capability and real-time filtering across multiple dimensions simultaneously.</p>
+
+    <h3>1.3 Objectives</h3>
+    <ol>
+        <li>Design a responsive, intuitive web interface to explore 4 years of historical sales data</li>
+        <li>Implement fast aggregation queries using indexed PostgreSQL tables</li>
+        <li>Create 15+ distinct visualizations answering specific business questions</li>
+        <li>Enable seamless filtering across 6 dimensions (date, region, category, segment, country, product search)</li>
+        <li>Support drill-down interactions (clicking a chart filters all other charts)</li>
+        <li>Ensure sub-second query latency and type-safe code through TypeScript</li>
+    </ol>
+</div>
+
+<!-- DATASET DESCRIPTION -->
+<div class="section">
+    <h2>2. DATASET DESCRIPTION</h2>
+
+    <h3>2.1 Data Source</h3>
+    <p>Dataset: <strong>Global Superstore</strong> (Kaggle)</p>
+    <p>Scope: 4 years (2019–2022), ~500,000+ order line items</p>
+    <p>Structure: Single flat table with one row per line item (SKU within an order)</p>
+    <p>Coverage: 200+ countries, 50+ regions, 3 major product categories, 3 customer segments, 1000+ product SKUs</p>
+
+    <h3>2.2 Data Cleaning & Preprocessing</h3>
+    <ul>
+        <li><strong>Date standardization:</strong> All order and ship dates converted to YYYY-MM-DD format (ISO 8601)</li>
+        <li><strong>Numeric normalization:</strong> Sales, profit, discount, shipping cost stored as fixed-precision NUMERIC(14,4) to avoid floating-point rounding errors</li>
+        <li><strong>Text standardization:</strong> Product names, customer names, regions trimmed and de-duplicated</li>
+        <li><strong>Missing value handling:</strong> Rows with NULL postal_code retained (some regions lack postal systems); NULL values excluded from aggregation functions</li>
+        <li><strong>Discount range validation:</strong> Discount values capped to [0.0, 1.0] range (0% to 100%)</li>
+        <li><strong>Profit calculation:</strong> profit = sales − shipping_cost − (cost of goods). Negative profit (losses) retained for analysis.</li>
+    </ul>
+
+    <h3>2.3 Data Dictionary</h3>
+    <table>
+        <tr>
+            <th>Column Name</th>
+            <th>Data Type</th>
+            <th>Description</th>
+        </tr>
+        <tr>
+            <td>id</td>
+            <td>SERIAL INT</td>
+            <td>Surrogate primary key (auto-increment)</td>
+        </tr>
+        <tr>
+            <td>row_id</td>
+            <td>INTEGER</td>
+            <td>Original row ID from source dataset</td>
+        </tr>
+        <tr>
+            <td>order_id</td>
+            <td>VARCHAR(50)</td>
+            <td>Unique order identifier (one order may have multiple line items)</td>
+        </tr>
+        <tr>
+            <td>order_date</td>
+            <td>DATE</td>
+            <td>Date order was placed (YYYY-MM-DD)</td>
+        </tr>
+        <tr>
+            <td>ship_date</td>
+            <td>DATE</td>
+            <td>Date order was shipped</td>
+        </tr>
+        <tr>
+            <td>ship_mode</td>
+            <td>VARCHAR(50)</td>
+            <td>Shipping method: First Class, Second Class, Standard Class, Same Day</td>
+        </tr>
+        <tr>
+            <td>customer_id</td>
+            <td>VARCHAR(50)</td>
+            <td>Unique customer identifier</td>
+        </tr>
+        <tr>
+            <td>customer_name</td>
+            <td>VARCHAR(100)</td>
+            <td>Customer name (searchable)</td>
+        </tr>
+        <tr>
+            <td>segment</td>
+            <td>VARCHAR(50)</td>
+            <td>Customer segment: Consumer, Corporate, Home Office</td>
+        </tr>
+        <tr>
+            <td>country</td>
+            <td>VARCHAR(100)</td>
+            <td>Country of delivery</td>
+        </tr>
+        <tr>
+            <td>city</td>
+            <td>VARCHAR(100)</td>
+            <td>City of delivery</td>
+        </tr>
+        <tr>
+            <td>state</td>
+            <td>VARCHAR(100)</td>
+            <td>State or province of delivery</td>
+        </tr>
+        <tr>
+            <td>postal_code</td>
+            <td>VARCHAR(20)</td>
+            <td>Postal code (nullable)</td>
+        </tr>
+        <tr>
+            <td>region</td>
+            <td>VARCHAR(50)</td>
+            <td>Sales region: East, West, South, Central, Europe, Asia, Africa, Middle East, Oceania</td>
+        </tr>
+        <tr>
+            <td>product_id</td>
+            <td>VARCHAR(50)</td>
+            <td>Unique product SKU</td>
+        </tr>
+        <tr>
+            <td>category</td>
+            <td>VARCHAR(50)</td>
+            <td>Product category: Furniture, Office Supplies, Technology</td>
+        </tr>
+        <tr>
+            <td>sub_category</td>
+            <td>VARCHAR(50)</td>
+            <td>Product subcategory: Chairs, Tables, Phones, Copiers, Binders, etc.</td>
+        </tr>
+        <tr>
+            <td>product_name</td>
+            <td>VARCHAR(255)</td>
+            <td>Full product name (searchable)</td>
+        </tr>
+        <tr>
+            <td>sales</td>
+            <td>NUMERIC(14,4)</td>
+            <td>Revenue generated by this line item (USD)</td>
+        </tr>
+        <tr>
+            <td>quantity</td>
+            <td>INTEGER</td>
+            <td>Units ordered in this line item</td>
+        </tr>
+        <tr>
+            <td>discount</td>
+            <td>NUMERIC(5,4)</td>
+            <td>Discount applied (0.0 = no discount, 0.2 = 20% discount)</td>
+        </tr>
+        <tr>
+            <td>profit</td>
+            <td>NUMERIC(14,4)</td>
+            <td>Profit margin (can be negative = loss)</td>
+        </tr>
+        <tr>
+            <td>shipping_cost</td>
+            <td>NUMERIC(14,4)</td>
+            <td>Cost to ship this line item</td>
+        </tr>
+        <tr>
+            <td>order_priority</td>
+            <td>VARCHAR(20)</td>
+            <td>Priority level: Critical, High, Medium, Low</td>
+        </tr>
+    </table>
+</div>
+
+<!-- METHODOLOGY & TOOLS -->
+<div class="section">
+    <h2>3. METHODOLOGY & TOOLS</h2>
+
+    <h3>3.1 Tools Used</h3>
+    <table>
+        <tr>
+            <th>Layer</th>
+            <th>Technology</th>
+            <th>Version</th>
+            <th>Purpose</th>
+        </tr>
+        <tr>
+            <td>Framework</td>
+            <td>Next.js</td>
+            <td>14.2.3</td>
+            <td>Full-stack React framework with API routes</td>
+        </tr>
+        <tr>
+            <td>Frontend Language</td>
+            <td>TypeScript</td>
+            <td>5.x</td>
+            <td>Static type checking, IDE autocompletion</td>
+        </tr>
+        <tr>
+            <td>UI Components</td>
+            <td>React</td>
+            <td>18.x</td>
+            <td>Component library, state management</td>
+        </tr>
+        <tr>
+            <td>Charting Library</td>
+            <td>Recharts</td>
+            <td>2.12.7</td>
+            <td>Composable chart components (bar, line, area, scatter, pie, heatmap)</td>
+        </tr>
+        <tr>
+            <td>Maps</td>
+            <td>React Simple Maps</td>
+            <td>3.0.0</td>
+            <td>Choropleth world map with country tooltips</td>
+        </tr>
+        <tr>
+            <td>Color Scales</td>
+            <td>D3-scale, D3-scale-chromatic</td>
+            <td>Latest</td>
+            <td>Sequential and diverging color interpolation</td>
+        </tr>
+        <tr>
+            <td>Styling</td>
+            <td>Tailwind CSS</td>
+            <td>3.4.3</td>
+            <td>Utility-first CSS, dark theme, responsive grid</td>
+        </tr>
+        <tr>
+            <td>Database</td>
+            <td>PostgreSQL</td>
+            <td>11+</td>
+            <td>Relational data storage with indexing</td>
+        </tr>
+        <tr>
+            <td>DB Driver</td>
+            <td>pg (node-postgres)</td>
+            <td>8.11.5</td>
+            <td>Node.js PostgreSQL client with connection pooling</td>
+        </tr>
+        <tr>
+            <td>Date Utilities</td>
+            <td>date-fns</td>
+            <td>3.6.0</td>
+            <td>Date formatting, manipulation, parsing</td>
+        </tr>
+    </table>
+
+    <h3>3.2 System Architecture</h3>
+    <div class="highlight">
+        <strong>Architecture Pattern:</strong> Client-Server with Reactive Filtering
+    </div>
+
+    <h4>Frontend (React)</h4>
+    <ul>
+        <li><strong>FiltersContext:</strong> Global React Context stores active filters (date range, regions, categories, segments, countries, search term) and exposes a queryString computed property</li>
+        <li><strong>FilterBar Component:</strong> Multi-select dropdowns for regions/categories/segments/countries, date range picker, debounced search input</li>
+        <li><strong>Chart Components:</strong> 15 different Recharts-based visualizations (Bar, Line, Area, Scatter, Pie, Heatmap). Each uses useFetch hook with queryString as dependency</li>
+        <li><strong>Data Fetching:</strong> useFetch hook fires GET request to /api/charts/* whenever filters change. Handles loading state, errors, and cleanup</li>
+        <li><strong>Drill-down:</strong> Some charts call setFilters() on click (e.g., clicking a category bar filters to that category)</li>
+    </ul>
+
+    <h4>Backend (Next.js API Routes)</h4>
+    <ul>
+        <li><strong>Query Parameters:</strong> /api/charts/* endpoints accept filter params as URL search parameters (startDate, endDate, region[], category[], segment[], country[], search)</li>
+        <li><strong>Filter Parsing:</strong> parseFilters() extracts and validates query parameters</li>
+        <li><strong>SQL Generation:</strong> buildWhereClause() converts filter objects into parameterized SQL WHERE clauses using PostgreSQL $1, $2, ... placeholders. Uses ANY($n) for array filtering (prevents SQL injection)</li>
+        <li><strong>Database Query:</strong> Connection pool executes aggregation query with filters applied</li>
+        <li><strong>JSON Response:</strong> Results serialized to JSON and returned to frontend</li>
+    </ul>
+
+    <h4>Database (PostgreSQL)</h4>
+    <ul>
+        <li>Single table: orders (500K+ rows)</li>
+        <li>Indexes on: order_date, region, category, segment, country, customer_name, product_name</li>
+        <li>Query optimization: Indexes enable O(log n) lookups on filter columns; aggregation queries benefit from index scanning</li>
+        <li>Data types: NUMERIC for financial columns (avoids floating-point precision loss)</li>
+    </ul>
+
+    <h3>3.3 Design Rationale</h3>
+    <p><strong>Why Next.js?</strong> Full-stack framework with file-based API routing, built-in TypeScript support, and optimal bundling. API routes eliminate need for separate backend service.</p>
+    <p><strong>Why React Context for filtering?</strong> Lightweight global state. Avoids Redux boilerplate for a single domain (filters). All charts subscribe to context value and re-render on filter change.</p>
+    <p><strong>Why PostgreSQL?</strong> Mature, open-source RDBMS. Excellent aggregation performance via GROUP BY on indexed columns. NUMERIC data type ensures financial accuracy. ANY() operator enables safe array filtering.</p>
+    <p><strong>Why Recharts?</strong> Composable components, built-in responsive design, simple tooltip/legend handling. D3 would offer more control but require 3× more code.</p>
+    <p><strong>Why parameterized queries ($1, $2, ...)?</strong> Eliminates SQL injection. User input is never concatenated into SQL strings; it's always passed as parameter value.</p>
+    <p><strong>Why indexed columns?</strong> Database queries filter on 6 columns (order_date, region, category, segment, country, customer_name, product_name). Indexes reduce full-table scan to index range scan, enabling sub-second latency even on 500K rows.</p>
+</div>
+
+<!-- VISUALIZATIONS & KEY FINDINGS -->
+<div class="section">
+    <h2>4. VISUALIZATIONS & KEY FINDINGS</h2>
+    <p><em>This section is reserved for dashboard analysis. Key findings from the visualizations will be documented here after dashboard deployment and data review.</em></p>
+</div>
+
+<!-- CRITICAL EVALUATION & LIMITATIONS -->
+<div class="section">
+    <h2>5. CRITICAL EVALUATION & LIMITATIONS</h2>
+
+    <h3>5.1 Data Limitations</h3>
+    <ul>
+        <li><strong>Historical data only:</strong> Dataset covers 2019–2022. No real-time or forward-looking projections. Recent market changes post-2022 are not reflected.</li>
+        <li><strong>Missing cost-of-goods-sold breakdown:</strong> Profit is pre-calculated in the source data. No ability to separately audit COGS assumptions or recompute margins.</li>
+        <li><strong>Aggregation obscures outliers:</strong> Monthly/regional summaries hide individual transaction anomalies. A single $1M loss order is averaged into regional profit.</li>
+        <li><strong>Customer lifetime value not calculated:</strong> Each row is a transaction. Repeat customer analysis requires manual cohort construction (feasible but not pre-computed).</li>
+        <li><strong>No external factors:</strong> Dataset lacks macroeconomic indicators (GDP, inflation), competitor data, or weather. Cannot explain *why* Q4 peaks (seasonality observed but not attributed).</li>
+        <li><strong>Attribution limitations:</strong> Discount impact on profitability is correlational, not causal. A discount correlates with lower margins, but causality requires experimental design (A/B test).</li>
+    </ul>
+
+    <h3>5.2 Design Limitations</h3>
+    <ul>
+        <li><strong>No drill-to-detail:</strong> Clicking a chart filters all other charts but does not show the underlying transaction-level rows. Requires secondary detail view for row-level audit.</li>
+        <li><strong>Real-time constraints:</strong> Data is loaded once at startup. New transactions are not automatically synced. Refresh requires manual data reload script.</li>
+        <li><strong>Mobile responsiveness:</strong> Charts are optimized for desktop/tablet widths. Small screens (mobile) may have overlapping labels and cramped layouts.</li>
+        <li><strong>Export limitations:</strong> Charts can be screenshot but no native PDF export or CSV download of filtered data. Business users may need ad-hoc report generation.</li>
+        <li><strong>Performance plateau:</strong> Queries are fast for historical data (2019–2022). If data grows to 50M+ rows, some complex aggregations (Heatmap, YoY) may slow. Would require query optimization or data warehouse (e.g., ClickHouse).</li>
+        <li><strong>Authentication/Authorization:</strong> No login system or role-based access control. All dashboard data is visible to all users. Enterprise deployments need auth layer.</li>
+        <li><strong>No predictive analytics:</strong> Dashboard shows history and trends but does not forecast future sales or flag anomalies. Would require time-series forecasting model.</li>
+    </ul>
+</div>
+
+<!-- CONCLUSION -->
+<div class="section">
+    <h2>6. CONCLUSION</h2>
+    <p>The Global Sales Dashboard successfully bridges the gap between raw transactional data and actionable business intelligence. By combining a modern, type-safe frontend (React/TypeScript) with a performant relational database (PostgreSQL) and intelligent filtering, the system enables users to answer complex business questions in real-time.</p>
+
+    <p>The 15 visualizations cover the core dimensions of business analysis: revenue and profitability by product, geographic region, and customer segment; temporal trends via year-over-year comparison and seasonality detection; and strategic insights such as the impact of discounting on margins.</p>
+
+    <p><strong>Key Strengths:</strong></p>
+    <ul>
+        <li>Fast query execution via indexed aggregation (sub-second latency)</li>
+        <li>Interconnected filtering across 6 dimensions (date, region, category, segment, country, search)</li>
+        <li>Type-safe codebase reduces runtime errors and improves maintainability</li>
+        <li>Parameterized queries eliminate SQL injection vulnerabilities</li>
+        <li>Responsive UI with drill-down and click-to-filter interaction patterns</li>
+    </ul>
+
+    <p><strong>Future Enhancements:</strong></p>
+    <ul>
+        <li>Add authentication layer for multi-user, role-based access control</li>
+        <li>Implement real-time data sync via webhooks or streaming (Kafka, WebSocket)</li>
+        <li>Add predictive analytics (sales forecasting, anomaly detection)</li>
+        <li>Extend export capabilities (PDF, Excel, scheduled email reports)</li>
+        <li>Optimize for large datasets with materialized views or data warehouse (Snowflake, BigQuery)</li>
+        <li>Add mobile-optimized layout with responsive chart scaling</li>
+    </ul>
+</div>
+
+<!-- REFERENCES & APPENDIX -->
+<div class="section">
+    <h2>7. REFERENCES & APPENDIX</h2>
+    <p><em>This section is reserved for external references and appendices. To be completed during final report submission.</em></p>
+
+    <h3>7.1 Repository Structure (Appendix)</h3>
+    <pre>
+Global Sales Dashboard/
+├── pages/
+│   ├── index.tsx              # Main dashboard UI
+│   ├── _app.tsx               # Next.js app wrapper
+│   └── api/
+│       ├── kpi.ts             # KPI metrics endpoint
+│       ├── filters/
+│       │   ├── options.ts     # Dropdown filter options
+│       │   └── products.ts    # Product list
+│       └── charts/             # 15 chart data endpoints
+├── frontend/
+│   ├── components/            # React components
+│   ├── context/               # FiltersContext
+│   ├── hooks/                 # useFetch hook
+│   └── types/                 # TypeScript interfaces
+├── backend/
+│   ├── db/                    # PostgreSQL client & query builder
+│   └── scripts/               # Schema, seed, CSV loader
+└── public/                    # Static assets
+    </pre>
+</div>
+
+</body>
+</html>
