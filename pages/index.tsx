@@ -7,19 +7,16 @@ import FilterBar from '../frontend/components/FilterBar';
 
 const SalesByCategoryChart    = dynamic(() => import('../frontend/components/charts/SalesByCategoryChart'),    { ssr: false });
 const SegmentStackedBar       = dynamic(() => import('../frontend/components/charts/SegmentStackedBar'),       { ssr: false });
-const SalesLineChart          = dynamic(() => import('../frontend/components/charts/SalesLineChart'),          { ssr: false });
-const ProfitAreaChart         = dynamic(() => import('../frontend/components/charts/ProfitAreaChart'),         { ssr: false });
+const SalesProfitLineChart    = dynamic(() => import('../frontend/components/charts/SalesProfitLineChart'),    { ssr: false });
 const CategoryPieChart        = dynamic(() => import('../frontend/components/charts/CategoryPieChart'),        { ssr: false });
 const OrderHistogram          = dynamic(() => import('../frontend/components/charts/OrderHistogram'),          { ssr: false });
 const ProfitHeatmap           = dynamic(() => import('../frontend/components/charts/ProfitHeatmap'),           { ssr: false });
 const GeoMap                  = dynamic(() => import('../frontend/components/charts/GeoMap'),                  { ssr: false });
-const TopNBarChart             = dynamic(() => import('../frontend/components/charts/TopNBarChart'),            { ssr: false });
-const SalesMarginCombo        = dynamic(() => import('../frontend/components/charts/SalesMarginCombo'),         { ssr: false });
-const YoYComparison           = dynamic(() => import('../frontend/components/charts/YoYComparison'),            { ssr: false });
-const SegmentAreaChart        = dynamic(() => import('../frontend/components/charts/SegmentAreaChart'),          { ssr: false });
-const TopProductsStackedBar   = dynamic(() => import('../frontend/components/charts/TopProductsStackedBar'),      { ssr: false });
-const DiscountProfitScatter   = dynamic(() => import('../frontend/components/charts/DiscountProfitScatter'),      { ssr: false });
-const SeasonalityHeatmap      = dynamic(() => import('../frontend/components/charts/SeasonalityHeatmap'),         { ssr: false });
+const TopNBarChart            = dynamic(() => import('../frontend/components/charts/TopNBarChart'),             { ssr: false });
+const YoYComparison           = dynamic(() => import('../frontend/components/charts/YoYComparison'),           { ssr: false });
+const TopProductsStackedBar   = dynamic(() => import('../frontend/components/charts/TopProductsStackedBar'),   { ssr: false });
+const DiscountProfitScatter   = dynamic(() => import('../frontend/components/charts/DiscountProfitScatter'),   { ssr: false });
+const SeasonalityHeatmap      = dynamic(() => import('../frontend/components/charts/SeasonalityHeatmap'),      { ssr: false });
 
 function fmt(v: number, prefix = '$') {
   if (v >= 1_000_000) return `${prefix}${(v / 1_000_000).toFixed(2)}M`;
@@ -34,7 +31,7 @@ export default function Dashboard() {
   );
 
   return (
-    <div className="min-h-screen bg-slate-900 text-slate-100">
+    <div className="min-h-screen bg-slate-900 text-slate-100" suppressHydrationWarning>
       {/* Header */}
       <header className="border-b border-slate-700 bg-slate-800/80 backdrop-blur sticky top-0 z-40">
         <div className="max-w-[1600px] mx-auto px-6 py-4 flex items-center justify-between">
@@ -99,8 +96,7 @@ export default function Dashboard() {
         <SalesByCategoryChart />
         <SegmentStackedBar />
         <CategoryPieChart />
-        <SalesLineChart />
-        <ProfitAreaChart />
+        <SalesProfitLineChart />
         <OrderHistogram />
         <ProfitHeatmap />
         <GeoMap />
@@ -112,11 +108,7 @@ export default function Dashboard() {
         <TopProductsStackedBar />
 
         {/* Advanced Charts */}
-        <SalesMarginCombo />
         <YoYComparison />
-
-        {/* Distribution & Relationship Charts */}
-        <SegmentAreaChart />
 
         {/* Business Decision Charts */}
         <SeasonalityHeatmap />

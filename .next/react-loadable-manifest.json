@@ -23,12 +23,6 @@
       "static/chunks/frontend_components_charts_OrderHistogram_tsx.js"
     ]
   },
-  "pages\\index.tsx -> ../frontend/components/charts/ProfitAreaChart": {
-    "id": "pages\\index.tsx -> ../frontend/components/charts/ProfitAreaChart",
-    "files": [
-      "static/chunks/frontend_components_charts_ProfitAreaChart_tsx.js"
-    ]
-  },
   "pages\\index.tsx -> ../frontend/components/charts/ProfitHeatmap": {
     "id": "pages\\index.tsx -> ../frontend/components/charts/ProfitHeatmap",
     "files": [
@@ -41,28 +35,16 @@
       "static/chunks/frontend_components_charts_SalesByCategoryChart_tsx.js"
     ]
   },
-  "pages\\index.tsx -> ../frontend/components/charts/SalesLineChart": {
-    "id": "pages\\index.tsx -> ../frontend/components/charts/SalesLineChart",
+  "pages\\index.tsx -> ../frontend/components/charts/SalesProfitLineChart": {
+    "id": "pages\\index.tsx -> ../frontend/components/charts/SalesProfitLineChart",
     "files": [
-      "static/chunks/frontend_components_charts_SalesLineChart_tsx.js"
-    ]
-  },
-  "pages\\index.tsx -> ../frontend/components/charts/SalesMarginCombo": {
-    "id": "pages\\index.tsx -> ../frontend/components/charts/SalesMarginCombo",
-    "files": [
-      "static/chunks/frontend_components_charts_SalesMarginCombo_tsx.js"
+      "static/chunks/frontend_components_charts_SalesProfitLineChart_tsx.js"
     ]
   },
   "pages\\index.tsx -> ../frontend/components/charts/SeasonalityHeatmap": {
     "id": "pages\\index.tsx -> ../frontend/components/charts/SeasonalityHeatmap",
     "files": [
       "static/chunks/frontend_components_charts_SeasonalityHeatmap_tsx.js"
-    ]
-  },
-  "pages\\index.tsx -> ../frontend/components/charts/SegmentAreaChart": {
-    "id": "pages\\index.tsx -> ../frontend/components/charts/SegmentAreaChart",
-    "files": [
-      "static/chunks/frontend_components_charts_SegmentAreaChart_tsx.js"
     ]
   },
   "pages\\index.tsx -> ../frontend/components/charts/SegmentStackedBar": {

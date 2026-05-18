@@ -7,10 +7,10 @@ import clsx from 'clsx';
 
 interface Item { name: string; total_sales: number; total_profit: number; order_count: number }
 
-type DimType   = 'products' | 'subcategory' | 'city' | 'country';
+type DimType   = 'products' | 'subcategory' | 'country';
 type MetricType = 'sales' | 'profit';
 
-const dimLabels: Record<DimType, string> = { products: 'Products', subcategory: 'Sub-Category', city: 'City', country: 'Country' };
+const dimLabels: Record<DimType, string> = { products: 'Products', subcategory: 'Sub-Category', country: 'Country' };
 const metricLabels: Record<MetricType, string> = { sales: 'Sales', profit: 'Profit' };
 
 function fmt(v: number) {
@@ -44,7 +44,7 @@ export default function TopNBarChart({ initialMetric = 'sales' }: Props) {
     <div className="flex items-center gap-2 flex-wrap">
       {/* Dimension */}
       <div className="flex text-xs rounded-lg overflow-hidden border border-slate-600">
-        {(['products', 'subcategory', 'city', 'country'] as DimType[]).map(t => (
+        {(['products', 'subcategory', 'country'] as DimType[]).map(t => (
           <button key={t} onClick={() => setType(t)}
             className={clsx('px-3 py-1 capitalize transition-colors',
               type === t ? 'bg-indigo-600 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600'
